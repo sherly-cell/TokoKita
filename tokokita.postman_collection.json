@@ -1,0 +1,258 @@
+{
+  "info": {
+    "name": "TokoKita API - Praktikum Pengujian Piranti Lunak",
+    "description": "Koleksi Postman untuk Pertemuan 9 (manual) dan Pertemuan 10 (otomatis, dengan Tests/assertion). Jalankan request secara berurutan dari atas ke bawah (Register -> Login -> Products -> Cart -> Checkout -> Orders) karena beberapa request memakai variabel hasil request sebelumnya.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "username", "value": "budi_postman" },
+    { "key": "userId", "value": "" },
+    { "key": "productId", "value": "3" }
+  ],
+  "item": [
+    {
+      "name": "1. Register - Data Valid",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama\": \"Budi Postman\",\n  \"usia\": 35,\n  \"username\": \"{{username}}\",\n  \"password\": \"rahasia1\",\n  \"email\": \"budi.postman@example.com\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/register", "host": ["{{baseUrl}}"], "path": ["register"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Status code 201', function () { pm.response.to.have.status(201); });",
+            "pm.test('Response berisi username yang didaftarkan', function () {",
+            "    const json = pm.response.json();",
+            "    pm.expect(json.username).to.eql(pm.variables.get('username'));",
+            "});",
+            "pm.test('Response TIDAK mengandung field password', function () {",
+            "    const json = pm.response.json();",
+            "    pm.expect(json).to.not.have.property('password');",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "2. Register - Usia Invalid (BVA: usia=61)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama\": \"Lansia Test\",\n  \"usia\": 61,\n  \"username\": \"lansia61x\",\n  \"password\": \"rahasia1\",\n  \"email\": \"lansia@example.com\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/register", "host": ["{{baseUrl}}"], "path": ["register"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "// Catatan: jika ENABLE_BUGS=true (default), request ini akan lolos (status 201)",
+            "// karena BUG-01 pada validasi usia. Ini SENGAJA dipakai untuk latihan",
+            "// menemukan bug lewat automated API test pada Pertemuan 10.",
+            "pm.test('Seharusnya DITOLAK (400) - jika status 201 berarti BUG-01 masih aktif', function () {",
+            "    pm.expect(pm.response.code).to.eql(400);",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "3. Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"rahasia1\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Status code 200', function () { pm.response.to.have.status(200); });",
+            "const json = pm.response.json();",
+            "pm.collectionVariables.set('userId', json.userId);",
+            "pm.test('Response berisi userId', function () {",
+            "    pm.expect(json).to.have.property('userId');",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "4. Login - Password Salah",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"passwordsalah\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Status code 401', function () { pm.response.to.have.status(401); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "5. Get Daftar Produk",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/products", "host": ["{{baseUrl}}"], "path": ["products"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Status code 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Response berupa array produk', function () {",
+            "    pm.expect(pm.response.json()).to.be.an('array');",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "6. Get Produk by ID",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["products", "{{productId}}"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Status code 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('id produk sesuai request', function () {",
+            "    pm.expect(pm.response.json().id).to.eql(parseInt(pm.variables.get('productId')));",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "7. Get Produk - ID Tidak Ada (404)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/products/9999", "host": ["{{baseUrl}}"], "path": ["products", "9999"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Status code 404', function () { pm.response.to.have.status(404); });"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "8. Tambah ke Keranjang",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": {{userId}},\n  \"productId\": {{productId}},\n  \"jumlah\": 2\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/cart", "host": ["{{baseUrl}}"], "path": ["cart"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Status code 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Item tersimpan di keranjang', function () {",
+            "    const json = pm.response.json();",
+            "    pm.expect(json.items.length).to.be.above(0);",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "9. Checkout",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": {{userId}},\n  \"metodePembayaran\": \"transfer_bank\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/checkout", "host": ["{{baseUrl}}"], "path": ["checkout"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Status code 200', function () { pm.response.to.have.status(200); });",
+            "const json = pm.response.json();",
+            "pm.test('Status pembayaran berhasil', function () {",
+            "    pm.expect(json.status).to.eql('berhasil');",
+            "});",
+            "pm.test('totalBayar sesuai perhitungan diskon (Produk id=3, harga 350000 x 2 = 700000, diskon 5% karena >= 500000)', function () {",
+            "    pm.expect(json.totalBelanja).to.eql(700000);",
+            "    pm.expect(json.nominalDiskon).to.eql(35000);",
+            "    pm.expect(json.totalBayar).to.eql(665000);",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "10. Checkout - Keranjang Kosong (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": {{userId}},\n  \"metodePembayaran\": \"transfer_bank\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/checkout", "host": ["{{baseUrl}}"], "path": ["checkout"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "// Dijalankan SETELAH request 9 (checkout berhasil mengosongkan keranjang)",
+            "pm.test('Status code 400 - keranjang sudah kosong', function () {",
+            "    pm.response.to.have.status(400);",
+            "});"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "11. Get Riwayat Pesanan",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/orders/{{userId}}", "host": ["{{baseUrl}}"], "path": ["orders", "{{userId}}"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Status code 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Minimal ada 1 pesanan', function () {",
+            "    pm.expect(pm.response.json().length).to.be.above(0);",
+            "});"
+          ]
+        }
+      }]
+    }
+  ]
+}

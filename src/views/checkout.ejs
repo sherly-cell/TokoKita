@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Checkout - TokoKita</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">TokoKita</div>
+    <div>
+      <a href="/cart" id="link-cart">Kembali ke Keranjang</a>
+      <a href="/logout" id="link-logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1>Ringkasan Checkout</h1>
+
+    <table>
+      <thead><tr><th>Produk</th><th>Jumlah</th><th>Harga</th></tr></thead>
+      <tbody>
+        <% items.forEach(function(i) { %>
+          <tr><td><%= i.nama %></td><td><%= i.jumlah %></td><td>Rp <%= i.hargaSatuan.toLocaleString('id-ID') %></td></tr>
+        <% }); %>
+      </tbody>
+    </table>
+
+    <div class="summary-row">
+      <span>Subtotal</span>
+      <span id="checkout-subtotal">Rp <%= totalBelanja.toLocaleString('id-ID') %></span>
+    </div>
+    <div class="summary-row">
+      <span>Diskon (<%= (ringkasan.diskonPersen * 100).toFixed(0) %>%)</span>
+      <span id="checkout-diskon">- Rp <%= ringkasan.nominalDiskon.toLocaleString('id-ID') %></span>
+    </div>
+    <div class="summary-row total">
+      <span>Total Bayar</span>
+      <span id="checkout-total"><%= 'Rp ' + ringkasan.totalSetelahDiskon.toLocaleString('id-ID') %></span>
+    </div>
+
+    <form method="POST" action="/checkout">
+      <label for="select-metode">Metode Pembayaran</label>
+      <select id="select-metode" name="metodePembayaran">
+        <option value="transfer_bank">Transfer Bank</option>
+        <option value="e_wallet">E-Wallet</option>
+        <option value="cod">Bayar di Tempat (COD)</option>
+      </select>
+      <button type="submit" id="btn-confirm-payment">Konfirmasi Pembayaran</button>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Riwayat Pesanan - TokoKita</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">TokoKita</div>
+    <div>
+      <a href="/products" id="link-products">Katalog</a>
+      <a href="/logout" id="link-logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="container wide">
+    <h1>Riwayat Pesanan</h1>
+
+    <% if (orders.length === 0) { %>
+      <p id="empty-orders">Belum ada pesanan.</p>
+    <% } else { %>
+      <table id="orders-table">
+        <thead><tr><th>ID Pesanan</th><th>Tanggal</th><th>Total Bayar</th><th>Status</th><th>ID Transaksi</th></tr></thead>
+        <tbody>
+          <% orders.forEach(function(o) { %>
+            <tr data-order-id="<%= o.id %>">
+              <td><%= o.id %></td>
+              <td><%= new Date(o.createdAt).toLocaleString('id-ID') %></td>
+              <td>Rp <%= o.totalBayar.toLocaleString('id-ID') %></td>
+              <td><%= o.status %></td>
+              <td><%= o.transactionId %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</body>
+</html>

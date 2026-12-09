@@ -1,0 +1,71 @@
+name: CI - TokoKita Test Pipeline
+
+# Workflow ini dipakai pada Pertemuan 13 (Static Analysis & Continuous Testing).
+# Setiap push/pull request ke branch main akan otomatis:
+#   1. Menjalankan static analysis (ESLint)
+#   2. Menjalankan seluruh unit test (Jest)
+#   3. (Opsional) Mengirim hasil analisis ke SonarCloud jika token tersedia
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  static-analysis:
+    name: Static Analysis (ESLint)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instal dependencies
+        run: npm install
+
+      - name: Jalankan ESLint
+        run: npx eslint src --ext .js
+
+  unit-test:
+    name: Unit Test (Jest)
+    runs-on: ubuntu-latest
+    needs: static-analysis
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instal dependencies
+        run: npm install
+
+      - name: Jalankan unit test
+        run: npm test
+
+  # Job SonarCloud bersifat OPSIONAL — aktifkan dengan menghapus komentar di
+  # bawah dan menambahkan secret SONAR_TOKEN pada pengaturan repository GitHub
+  # (Settings > Secrets and variables > Actions). SonarCloud (sonarcloud.io)
+  # dapat dipakai gratis untuk repository publik sebagai pengganti SonarQube
+  # server yang butuh instalasi sendiri.
+  #
+  # sonar-scan:
+  #   name: SonarCloud Scan
+  #   runs-on: ubuntu-latest
+  #   needs: unit-test
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #       with:
+  #         fetch-depth: 0
+  #     - name: SonarCloud Scan
+  #       uses: SonarSource/sonarcloud-github-action@master
+  #       env:
+  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  #         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

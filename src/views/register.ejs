@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Registrasi Member - TokoKita</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">TokoKita</div>
+    <div><a href="/login">Sudah punya akun? Login</a></div>
+  </div>
+
+  <div class="container">
+    <h1>Registrasi Member Baru</h1>
+
+    <form method="POST" action="/register" id="form-register">
+      <label for="input-nama">Nama</label>
+      <input type="text" id="input-nama" name="nama" value="<%= values.nama || '' %>">
+      <% if (errors.nama) { %><div class="error-message" id="error-nama"><%= errors.nama %></div><% } %>
+
+      <label for="input-usia">Usia</label>
+      <input type="number" id="input-usia" name="usia" value="<%= values.usia || '' %>">
+      <% if (errors.usia) { %><div class="error-message" id="error-usia"><%= errors.usia %></div><% } %>
+
+      <label for="input-username">Username</label>
+      <input type="text" id="input-username" name="username" value="<%= values.username || '' %>">
+      <% if (errors.username) { %><div class="error-message" id="error-username"><%= errors.username %></div><% } %>
+
+      <label for="input-password">Password</label>
+      <input type="password" id="input-password" name="password">
+      <% if (errors.password) { %><div class="error-message" id="error-password"><%= errors.password %></div><% } %>
+
+      <label for="input-email">Email</label>
+      <input type="email" id="input-email" name="email" value="<%= values.email || '' %>">
+      <% if (errors.email) { %><div class="error-message" id="error-email"><%= errors.email %></div><% } %>
+
+      <button type="submit" id="btn-submit-register">Daftar</button>
+    </form>
+  </div>
+</body>
+</html>

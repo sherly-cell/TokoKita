@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Hasil Pembayaran - TokoKita</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">TokoKita</div>
+    <div>
+      <a href="/products" id="link-products">Katalog</a>
+      <a href="/logout" id="link-logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <% if (hasil.status === 'berhasil') { %>
+      <div class="alert-success" id="checkout-success-message">
+        Pembayaran berhasil! ID Transaksi: <%= hasil.transactionId %>
+      </div>
+      <p>Total dibayar: <b id="paid-total">Rp <%= hasil.totalBayar.toLocaleString('id-ID') %></b></p>
+      <a class="btn" href="/orders" id="link-view-orders">Lihat Riwayat Pesanan</a>
+    <% } else { %>
+      <div class="alert-error" id="checkout-failed-message">
+        Pembayaran gagal. Alasan: <%= hasil.alasanGagal %>
+      </div>
+      <a class="btn" href="/checkout" id="btn-retry-checkout">Coba Lagi</a>
+    <% } %>
+  </div>
+</body>
+</html>

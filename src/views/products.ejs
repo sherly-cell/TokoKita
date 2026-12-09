@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Katalog Produk - TokoKita</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">TokoKita</div>
+    <div>
+      <a href="/cart" id="link-cart">Keranjang (<span id="cart-count"><%= cartCount %></span>)</a>
+      <a href="/orders" id="link-orders">Riwayat Pesanan</a>
+      <a href="/logout" id="link-logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="container wide">
+    <h1>Katalog Produk</h1>
+
+    <form method="GET" action="/products" class="search-bar">
+      <input type="text" id="search-input" name="search" placeholder="Cari produk..." value="<%= search %>">
+      <select id="kategori-select" name="kategori" onchange="this.form.submit()">
+        <option value="">Semua Kategori</option>
+        <% kategoriList.forEach(function(k) { %>
+          <option value="<%= k %>" <%= kategori === k ? 'selected' : '' %>><%= k %></option>
+        <% }); %>
+      </select>
+      <button type="submit" id="btn-search">Cari</button>
+    </form>
+
+    <div class="product-grid" id="product-grid">
+      <% products.forEach(function(p) { %>
+        <div class="product-card" data-product-id="<%= p.id %>">
+          <h3><%= p.nama %></h3>
+          <div class="price">Rp <%= p.harga.toLocaleString('id-ID') %></div>
+          <div>Stok: <%= p.stok %></div>
+          <form method="POST" action="/cart/add">
+            <input type="hidden" name="productId" value="<%= p.id %>">
+            <input type="hidden" name="jumlah" value="1">
+            <button type="submit" id="btn-add-<%= p.id %>">+ Keranjang</button>
+          </form>
+        </div>
+      <% }); %>
+    </div>
+    <% if (products.length === 0) { %>
+      <p id="empty-products">Produk tidak ditemukan.</p>
+    <% } %>
+  </div>
+</body>
+</html>

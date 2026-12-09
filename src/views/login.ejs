@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - TokoKita</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">TokoKita</div>
+    <div><a href="/register">Belum punya akun? Daftar</a></div>
+  </div>
+
+  <div class="container">
+    <h1>Login Member</h1>
+
+    <% if (registered) { %>
+      <div class="alert-success" id="alert-registered">Pendaftaran berhasil, silakan login.</div>
+    <% } %>
+    <% if (error) { %>
+      <div class="alert-error" id="alert-login-error"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/login" id="form-login">
+      <label for="input-username-login">Username</label>
+      <input type="text" id="input-username-login" name="username">
+
+      <label for="input-password-login">Password</label>
+      <input type="password" id="input-password-login" name="password">
+
+      <button type="submit" id="btn-login">Login</button>
+    </form>
+  </div>
+</body>
+</html>

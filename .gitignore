@@ -1,0 +1,7 @@
+# Jangan ikut di-push ke GitHub
+node_modules/
+coverage/
+laporan-eslint*.html
+.env
+.DS_Store
+.scannerwork/

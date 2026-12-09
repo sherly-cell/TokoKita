@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Keranjang Belanja - TokoKita</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">TokoKita</div>
+    <div>
+      <a href="/products" id="link-products">Katalog</a>
+      <a href="/orders" id="link-orders">Riwayat Pesanan</a>
+      <a href="/logout" id="link-logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="container wide">
+    <h1>Keranjang Belanja</h1>
+
+    <% if (items.length === 0) { %>
+      <p id="empty-cart">Keranjang belanja kosong. <a href="/products">Lihat katalog produk</a>.</p>
+    <% } else { %>
+      <table id="cart-table">
+        <thead>
+          <tr><th>Produk</th><th>Harga Satuan</th><th>Jumlah</th><th>Subtotal</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% items.forEach(function(i) { %>
+            <tr data-product-id="<%= i.productId %>">
+              <td><%= i.nama %></td>
+              <td>Rp <%= i.hargaSatuan.toLocaleString('id-ID') %></td>
+              <td><%= i.jumlah %></td>
+              <td>Rp <%= i.subtotal.toLocaleString('id-ID') %></td>
+              <td>
+                <form method="POST" action="/cart/remove">
+                  <input type="hidden" name="productId" value="<%= i.productId %>">
+                  <button type="submit" id="btn-remove-<%= i.productId %>">Hapus</button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+
+      <div class="summary-row total">
+        <span>Total Belanja</span>
+        <span id="cart-total">Rp <%= totalBelanja.toLocaleString('id-ID') %></span>
+      </div>
+
+      <a class="btn" href="/checkout" id="btn-checkout">Lanjut ke Checkout</a>
+    <% } %>
+  </div>
+</body>
+</html>
