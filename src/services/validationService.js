@@ -68,6 +68,15 @@ function validasiRegistrasi({ nama, usia, username, password, email }) {
   return { valid: Object.keys(errors).length === 0, errors };
 }
 
+
+// DEMO CODE SMELL - WARNING
+function demonstrasiCodeSmell(nilai) {
+  const variabelTidakDipakai = 123;
+
+  return nilai == "10";
+}
+
+
 module.exports = {
   ENABLE_BUGS,
   validasiUsia,
