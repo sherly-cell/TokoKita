@@ -76,6 +76,8 @@ function demonstrasiCodeSmell(nilai) {
   return nilai == "10";
 }
 
+// DEMO CODE SMELL - ERROR
+var contohVariabelVar = 100;
 
 module.exports = {
   ENABLE_BUGS,
